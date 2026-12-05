@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProfitLens — Know Your Numbers. Grow Your Profits.</title>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono for crisp financial numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for financial analytics (with graceful fallback if offline) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons for crisp, minimal luxury SaaS iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgMain: '#080D11',
+                        bgSidebar: '#0B1218',
+                        bgCard: '#101920',
+                        bgSurface: '#142129',
+                        textPrimary: '#EEF5F1',
+                        textMuted: '#84938F',
+                        emeraldAccent: 'var(--accent-primary)',
+                        accentDeep: 'var(--accent-deep)',
+                        borderSubtle: '#23323A',
+                        lossRed: '#FF7C7C',
+                        expenseOrange: '#FF9D5C',
+                        roasBlue: '#579BFF',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ===================================================================== */
+        /* PREMIUM THEME ENGINE & CSS VARIABLES                                  */
+        /* ===================================================================== */
+        :root {
+            --bg-main: #080D11;
+            --bg-sidebar: #0B1218;
+            --bg-card: #101920;
+            --bg-surface: #142129;
+            --text-primary: #EEF5F1;
+            --text-muted: #84938F;
+            --border-subtle: #23323A;
+            --loss-red: #FF7C7C;
+            --expense-orange: #FF9D5C;
+            --roas-blue: #579BFF;
+
+            /* Dynamic Accent Theme Variables (Default: Emerald Luxury) */
+            --accent-primary: #36D399;
+            --accent-deep: #123D31;
+            --accent-rgb: 54, 211, 153;
+            --accent-deep-rgb: 18, 61, 49;
+
+            /* Animation & Density Controls */
+            --anim-duration: 0.35s;
+            --card-padding: 1.35rem;
+            --section-gap: 1.5rem;
+        }
+
+        /* Compact Dashboard Density Mode */
+        body.density-compact {
+            --card-padding: 1rem;
+            --section-gap: 1rem;
+        }
+
+        /* Animation Intensity Controls */
+        body.anim-low {
+            --anim-duration: 0.12s;
+        }
+        body.anim-medium {
+            --anim-duration: 0.35s;
+        }
+        body.anim-high {
+            --anim-duration: 0.6s;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* Subtle Ambient Radial Lighting & Micro-Noise Overlay */
+        .ambient-backdrop {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 18% 12%, rgba(var(--accent-rgb), 0.075) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(var(--accent-deep-rgb), 0.18) 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.015) 0%, transparent 60%);
+            transition: background 0.6s ease;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080D11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #23323A;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* Dynamic Accent Glows & Luxury Surfaces */
+        .emerald-glow {
+            box-shadow: 0 0 26px -6px rgba(var(--accent-rgb), 0.28);
+        }
+        .emerald-glow-hover {
+            transition: all var(--anim-duration) cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .emerald-glow-hover:hover {
+            box-shadow: 0 6px 28px -4px rgba(var(--accent-rgb), 0.42);
+            border-color: rgba(var(--accent-rgb), 0.55);
+            transform: translateY(-1px);
+        }
+        .emerald-glow-hover:active {
+            transform: translateY(0px) scale(0.99);
+        }
+
+        /* Luxury Card Elevation & Highlight Rim */
+        .card-luxury {
+            background: linear-gradient(180deg, rgba(20, 33, 41, 0.42) 0%, rgba(16, 25, 32, 0.94) 100%);
+            background-color: #101920;
+            border: 1px solid #23323A;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+            border-radius: 16px;
+            transition: transform var(--anim-duration) cubic-bezier(0.16, 1, 0.3, 1), 
+                        border-color var(--anim-duration) ease, 
+                        box-shadow var(--anim-duration) ease;
+        }
+        .card-luxury:hover {
+            border-color: rgba(var(--accent-rgb), 0.28);
+        }
+
+        .kpi-card-lift {
+            padding: var(--card-padding);
+        }
+        .kpi-card-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 14px 30px -10px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Net Profit Hero KPI Highlight */
+        .net-profit-featured {
+            background: linear-gradient(145deg, rgba(var(--accent-deep-rgb), 0.55) 0%, rgba(16, 25, 32, 0.98) 70%);
+            border: 1px solid rgba(var(--accent-rgb), 0.42);
+            box-shadow: inset 0 1px 0 0 rgba(var(--accent-rgb), 0.25), 0 10px 32px -10px rgba(var(--accent-rgb), 0.22);
+        }
+        .net-profit-featured:hover {
+            border-color: rgba(var(--accent-rgb), 0.7);
+            box-shadow: inset 0 1px 0 0 rgba(var(--accent-rgb), 0.35), 0 16px 36px -8px rgba(var(--accent-rgb), 0.32);
+        }
+
+        /* Premium Buttons */
+        .btn-accent-gradient {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, color-mix(in srgb, var(--accent-primary) 82%, #ffffff 18%) 100%);
+            color: #080D11;
+            box-shadow: 0 2px 12px -2px rgba(var(--accent-rgb), 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+            transition: all var(--anim-duration) cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-accent-gradient:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 6px 24px -2px rgba(var(--accent-rgb), 0.5), inset 0 1px 0 rgba(255,255,255,0.45);
+            transform: translateY(-1px);
+        }
+        .btn-accent-gradient:active {
+            transform: translateY(0px) scale(0.985);
+        }
+
+        /* Input Styling */
+        .input-luxury {
+            background-color: #0D161D;
+            border: 1px solid #23323A;
+            color: #EEF5F1;
+            border-radius: 11px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .input-luxury:hover {
+            border-color: #324651;
+        }
+        .input-luxury:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16), inset 0 1px 2px rgba(0, 0, 0, 0.2);
+            background-color: #121E27;
+        }
+        .input-luxury::placeholder {
+            color: #526460;
+        }
+
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Smooth View Transitions & Staggered Card Entrance */
+        .view-section {
+            display: none;
+            animation: fadeSlideUp var(--anim-duration) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Collapsible Sidebar Styles */
+        #sidebar {
+            transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #sidebar {
+                width: 82px;
+            }
+            body.sidebar-collapsed .sidebar-label,
+            body.sidebar-collapsed .sidebar-section-title,
+            body.sidebar-collapsed #sidebarWorkspaceCard {
+                display: none;
+            }
+            body.sidebar-collapsed .nav-item {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            body.sidebar-collapsed #sidebarBrandWrap {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+
+        /* Animated Active Nav Pill Indicator */
+        .nav-item {
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background-color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+            transform: scaleY(0);
+            opacity: 0;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+        }
+        .nav-item.active-nav {
+            background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(20, 33, 41, 0.5) 100%);
+            color: var(--accent-primary);
+            border-color: rgba(var(--accent-rgb), 0.25);
+        }
+        .nav-item.active-nav::before {
+            transform: scaleY(1);
+            opacity: 1;
+        }
+
+        /* Hero Grid Background Pattern */
+        .hero-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(35, 50, 58, 0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(35, 50, 58, 0.28) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+        }
+
+        /* Glass Header */
+        .glass-nav {
+            background: rgba(8, 13, 17, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(35, 50, 58, 0.85);
+        }
+
+        /* Theme Swatch Ring */
+        .theme-swatch-card.selected {
+            border-color: var(--accent-primary);
+            background-color: rgba(var(--accent-rgb), 0.08);
+            box-shadow: 0 0 0 1px var(--accent-primary), 0 8px 20px -8px rgba(var(--accent-rgb), 0.35);
+        }
+    </style>
+</head>
+<body class="bg-bgMain text-textPrimary selection:bg-emeraldAccent selection:text-bgMain anim-medium">
+
+    <!-- Ambient Radial Lighting & Subtle Noise Layers -->
+    <div class="ambient-backdrop"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION SYSTEM (Replaces browser alert() cleanly)          -->
+    <!-- ===================================================================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- CUSTOM CONFIRMATION MODAL (Replaces browser confirm() cleanly)        -->
+    <!-- ===================================================================== -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 transition-opacity">
+        <div class="card-luxury max-w-md w-full p-6 shadow-2xl border border-borderSubtle transform transition-all scale-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-lossRed/10 border border-lossRed/30 flex items-center justify-center text-lossRed">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirmModalTitle" class="text-lg font-semibold text-textPrimary">Confirm Action</h3>
+            </div>
+            <p id="confirmModalMessage" class="text-sm text-textMuted mb-6 leading-relaxed">Are you sure you want to proceed?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirmCancelBtn" class="px-4 py-2 rounded-lg bg-bgSurface hover:bg-borderSubtle text-textPrimary text-sm font-medium transition-colors">
+                    Cancel
+                </button>
+                <button id="confirmProceedBtn" class="px-4 py-2 rounded-lg bg-lossRed hover:bg-red-500 text-bgMain text-sm font-semibold transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LANDING PAGE VIEW (Marketing & Product Overview)                   -->
+    <!-- ===================================================================== -->
+    <div id="landingView" class="relative z-10 min-h-screen flex flex-col">
+        <!-- Landing Navbar -->
+        <header class="glass-nav sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchToLanding()">
+                    <div class="w-8 h-8 rounded-lg bg-emeraldAccent/15 border border-emeraldAccent/40 flex items-center justify-center emerald-glow">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-emeraldAccent"></i>
+                    </div>
+                    <span class="font-bold text-lg tracking-tight text-textPrimary">Profit<span class="text-emeraldAccent">Lens</span></span>
+                </div>
+                
+                <nav class="hidden md:flex items-center gap-8 text-sm text-textMuted">
+                    <a href="#features" class="hover:text-textPrimary transition-colors">Features</a>
+                    <a href="#how-it-works" class="hover:text-textPrimary transition-colors">How It Works</a>
+                    <a href="#preview" class="hover:text-textPrimary transition-colors">Dashboard Preview</a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="enterApp('calculator')" class="hidden sm:inline-flex px-4 py-2 rounded-lg text-sm font-medium text-textMuted hover:text-textPrimary transition-colors">
+                        Profit Calculator
+                    </button>
+                    <button onclick="enterApp('dashboard')" class="px-4 py-2 rounded-lg btn-accent-gradient text-sm font-semibold flex items-center gap-2">
+                        <span>Launch App</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden">
+            <div class="absolute inset-0 hero-grid pointer-events-none"></div>
+            <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[320px] bg-emeraldAccent/15 blur-[130px] rounded-full pointer-events-none"></div>
+
+            <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bgSurface/90 border border-borderSubtle text-xs font-medium text-emeraldAccent mb-8 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emeraldAccent animate-pulse"></span>
+                    <span>Built for Shopify, TikTok & Meta Ecommerce Sellers</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-textPrimary leading-[1.08] mb-6">
+                    Stop Guessing.<br>
+                    <span class="text-emeraldAccent">Start Knowing Your Profit.</span>
+                </h1>
+
+                <p class="max-w-2xl mx-auto text-base sm:text-lg text-textMuted leading-relaxed mb-10">
+                    High revenue means nothing if hidden ad spend, shipping fees, payment gateways, and refunds eat your margins. ProfitLens gives you instant, institutional-grade unit economics and true net profit clarity.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="enterApp('dashboard')" class="w-full sm:w-auto px-7 py-3.5 rounded-xl btn-accent-gradient font-semibold text-base flex items-center justify-center gap-2">
+                        <span>Open Financial Dashboard</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="enterApp('calculator')" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-bgCard hover:bg-bgSurface border border-borderSubtle text-textPrimary font-medium text-base transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="calculator" class="w-4 h-4 text-emeraldAccent"></i>
+                        <span>Calculate Campaign Profit</span>
+                    </button>
+                </div>
+
+                <!-- Trust / Value Badges -->
+                <div class="mt-12 pt-8 border-t border-borderSubtle/60 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-textMuted">
+                    <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emeraldAccent"></i> 100% Local & Private Data</div>
+                    <div class="flex items-center gap-2"><i data-lucide="wifi-off" class="w-4 h-4 text-emeraldAccent"></i> Works Offline Instantly</div>
+                    <div class="flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emeraldAccent"></i> One-Click CSV Accounting Export</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Mockup Preview Section -->
+        <section id="preview" class="pb-24 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-6xl mx-auto">
+                <div class="rounded-2xl bg-bgCard border border-borderSubtle p-2 sm:p-4 shadow-2xl emerald-glow">
+                    <!-- Window Top Bar -->
+                    <div class="flex items-center justify-between px-4 py-3 border-b border-borderSubtle mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#23323A]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#23323A]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#23323A]"></span>
+                            <span class="ml-2 text-xs font-mono text-textMuted">app.profitlens.io / analytics</span>
+                        </div>
+                        <span class="text-xs px-2.5 py-0.5 rounded bg-emeraldAccent/10 text-emeraldAccent border border-emeraldAccent/20 font-medium">Sample Illustration</span>
+                    </div>
+
+                    <!-- Illustrative Preview Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-2">
+                        <div class="bg-bgSurface/80 border border-borderSubtle rounded-xl p-4">
+                            <div class="text-xs text-textMuted mb-1">Example Gross Revenue</div>
+                            <div class="text-2xl font-mono font-semibold text-textPrimary">$48,250.00</div>
+                            <div class="text-xs text-emeraldAccent mt-2 flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Sample Metric
+                            </div>
+                        </div>
+                        <div class="bg-bgSurface/80 border border-borderSubtle rounded-xl p-4">
+                            <div class="text-xs text-textMuted mb-1">Example Total Expenses</div>
+                            <div class="text-2xl font-mono font-semibold text-expenseOrange">$31,910.00</div>
+                            <div class="text-xs text-textMuted mt-2">COGS + Ads + Fees</div>
+                        </div>
+                        <div class="bg-bgSurface/80 border border-emeraldAccent/40 rounded-xl p-4">
+                            <div class="text-xs text-textMuted mb-1">Example True Net Profit</div>
+                            <div class="text-2xl font-mono font-semibold text-emeraldAccent">+$16,340.00</div>
+                            <div class="text-xs text-emeraldAccent mt-2">After all deductions</div>
+                        </div>
+                        <div class="bg-bgSurface/80 border border-borderSubtle rounded-xl p-4">
+                            <div class="text-xs text-textMuted mb-1">Example Net Margin</div>
+                            <div class="text-2xl font-mono font-semibold text-textPrimary">33.87%</div>
+                            <div class="text-xs text-emeraldAccent mt-2">Healthy Ecommerce Benchmark</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section id="features" class="py-20 border-t border-borderSubtle bg-bgSidebar/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h2 class="text-3xl font-bold tracking-tight text-textPrimary mb-4">Precision Financial Tooling</h2>
+                    <p class="text-textMuted text-sm sm:text-base">Every metric an ecommerce operator needs to scale profitably without bloated spreadsheets.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="card-luxury p-6">
+                        <div class="w-10 h-10 rounded-lg bg-emeraldAccent/10 border border-emeraldAccent/25 flex items-center justify-center text-emeraldAccent mb-4">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-textPrimary mb-2">True Net Profit Engine</h3>
+                        <p class="text-sm text-textMuted leading-relaxed">Factor in COGS, shipping, Meta/TikTok ad spend, Shopify platform fees, Stripe processing fees, and refunds in one unified view.</p>
+                    </div>
+
+                    <div class="card-luxury p-6">
+                        <div class="w-10 h-10 rounded-lg bg-emeraldAccent/10 border border-emeraldAccent/25 flex items-center justify-center text-emeraldAccent mb-4">
+                            <i data-lucide="target" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-textPrimary mb-2">ROAS & Break-Even Suite</h3>
+                        <p class="text-sm text-textMuted leading-relaxed">Instantly evaluate ad campaign efficiency and calculate exact unit sales required to cover fixed overhead costs.</p>
+                    </div>
+
+                    <div class="card-luxury p-6">
+                        <div class="w-10 h-10 rounded-lg bg-emeraldAccent/10 border border-emeraldAccent/25 flex items-center justify-center text-emeraldAccent mb-4">
+                            <i data-lucide="database" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-textPrimary mb-2">Persistent Ledger & CSV Export</h3>
+                        <p class="text-sm text-textMuted leading-relaxed">Save every product or campaign audit locally in your browser, filter records, and export clean CSV reports anytime.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works" class="py-20 border-t border-borderSubtle">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-14">
+                    <h2 class="text-3xl font-bold tracking-tight text-textPrimary mb-3">How ProfitLens Works</h2>
+                    <p class="text-textMuted text-sm sm:text-base">Three simple steps from raw store numbers to executive clarity.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="relative p-6 rounded-xl bg-bgCard border border-borderSubtle">
+                        <span class="font-mono text-xs text-emeraldAccent font-semibold uppercase tracking-wider">Step 01</span>
+                        <h4 class="text-base font-semibold text-textPrimary mt-2 mb-2">Enter Store & Ad Numbers</h4>
+                        <p class="text-sm text-textMuted">Input your product revenue, supplier cost, ad spend, shipping, and gateway fees into the Profit Calculator.</p>
+                    </div>
+                    <div class="relative p-6 rounded-xl bg-bgCard border border-borderSubtle">
+                        <span class="font-mono text-xs text-emeraldAccent font-semibold uppercase tracking-wider">Step 02</span>
+                        <h4 class="text-base font-semibold text-textPrimary mt-2 mb-2">Audit Margin & ROAS</h4>
+                        <p class="text-sm text-textMuted">Review real-time net profit, true profit margin percentage, expense breakdown, and return on ad spend.</p>
+                    </div>
+                    <div class="relative p-6 rounded-xl bg-bgCard border border-borderSubtle">
+                        <span class="font-mono text-xs text-emeraldAccent font-semibold uppercase tracking-wider">Step 03</span>
+                        <h4 class="text-base font-semibold text-textPrimary mt-2 mb-2">Save & Track Performance</h4>
+                        <p class="text-sm text-textMuted">Save calculations to populate your Financial Dashboard charts and export CSV records for bookkeeping.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-auto border-t border-borderSubtle bg-bgSidebar py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 text-emeraldAccent"></i>
+                    <span class="font-semibold text-sm text-textPrimary">ProfitLens</span>
+                    <span class="text-xs text-textMuted ml-2">Know Your Numbers. Grow Your Profits.</span>
+                </div>
+                <div class="text-xs text-textMuted">
+                    &copy; <span id="footerYear"></span> ProfitLens Analytics. Local-first financial software.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN SAAS APPLICATION WORKSPACE (Sidebar + Topbar + Views)          -->
+    <!-- ===================================================================== -->
+    <div id="appWorkspace" class="relative z-10 hidden min-h-screen flex bg-transparent">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+        <!-- Left Collapsible Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-bgSidebar/95 backdrop-blur-md border-r border-borderSubtle flex flex-col transform -translate-x-full lg:translate-x-0 shrink-0">
+            <!-- Brand Logo & Desktop Collapse Toggle -->
+            <div id="sidebarBrandWrap" class="h-16 px-5 flex items-center justify-between border-b border-borderSubtle">
+                <div class="flex items-center gap-2.5 cursor-pointer overflow-hidden" onclick="switchToLanding()">
+                    <div class="w-8 h-8 rounded-lg bg-emeraldAccent/15 border border-emeraldAccent/40 flex items-center justify-center shrink-0 emerald-glow">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-emeraldAccent"></i>
+                    </div>
+                    <span class="sidebar-label font-bold text-lg tracking-tight text-textPrimary whitespace-nowrap">Profit<span class="text-emeraldAccent">Lens</span></span>
+                </div>
+                <button onclick="toggleSidebarCollapse()" title="Collapse / Expand Sidebar" class="hidden lg:flex p-1.5 rounded-lg text-textMuted hover:text-textPrimary hover:bg-bgSurface transition-colors">
+                    <i id="sidebarCollapseIcon" data-lucide="panel-left-close" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-textMuted hover:text-textPrimary p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Store Badge -->
+            <div id="sidebarWorkspaceCard" class="px-4 py-4">
+                <div class="px-3.5 py-2.5 rounded-xl bg-bgSurface/75 border border-borderSubtle flex items-center justify-between shadow-inner">
+                    <div class="truncate">
+                        <div class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Active Workspace</div>
+                        <div id="sidebarStoreName" class="text-sm font-semibold text-textPrimary truncate">My Ecommerce Store</div>
+                    </div>
+                    <span id="sidebarCurrencyBadge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30">USD</span>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 px-3 space-y-1 overflow-y-auto pt-2">
+                <div class="sidebar-section-title px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-textMuted">Overview</div>
+                
+                <button onclick="navigate('dashboard')" data-nav="dashboard" title="Overview & Dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent text-textMuted hover:text-textPrimary hover:bg-bgSurface/60">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Overview</span>
+                </button>
+
+                <div class="sidebar-section-title px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-textMuted">Calculators</div>
+
+                <button onclick="navigate('calculator')" data-nav="calculator" title="Profit Calculator" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent text-textMuted hover:text-textPrimary hover:bg-bgSurface/60">
+                    <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Profit Calculator</span>
+                </button>
+
+                <button onclick="navigate('roas')" data-nav="roas" title="ROAS Calculator" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent text-textMuted hover:text-textPrimary hover:bg-bgSurface/60">
+                    <i data-lucide="trending-up" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">ROAS Calculator</span>
+                </button>
+
+                <button onclick="navigate('breakeven')" data-nav="breakeven" title="Break-Even Calculator" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent text-textMuted hover:text-textPrimary hover:bg-bgSurface/60">
+                    <i data-lucide="scale" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Break-Even Calculator</span>
+                </button>
+
+                <div class="sidebar-section-title px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-textMuted">Records</div>
+
+                <button onclick="navigate('history')" data-nav="history" title="Calculation History" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent text-textMuted hover:text-textPrimary hover:bg-bgSurface/60">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                        <span class="sidebar-label truncate">History</span>
+                    </div>
+                    <span id="historyCountBadge" class="sidebar-label text-xs font-mono px-2 py-0.5 rounded-full bg-bgSurface text-textMuted border border-borderSubtle">0</span>
+                </button>
+
+                <button onclick="navigate('settings')" data-nav="settings" title="Settings & Appearance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent text-textMuted hover:text-textPrimary hover:bg-bgSurface/60">
+                    <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Settings</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-t border-borderSubtle">
+                <button onclick="switchToLanding()" title="Back to Overview Page" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-textMuted hover:text-textPrimary bg-bgSurface/40 hover:bg-bgSurface border border-borderSubtle transition-colors">
+                    <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="sidebar-label">Product Overview</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col min-w-0">
+            
+            <!-- Top Application Header -->
+            <header class="h-16 glass-nav sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg bg-bgSurface border border-borderSubtle text-textPrimary">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h1 id="pageHeaderTitle" class="text-base sm:text-lg font-semibold tracking-tight text-textPrimary">Financial Overview</h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="navigate('settings')" title="Customize Accent Theme" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bgSurface/80 hover:bg-bgSurface border border-borderSubtle text-xs text-textMuted hover:text-textPrimary transition-colors">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emeraldAccent"></span>
+                        <span id="headerThemeName">Emerald Luxury</span>
+                    </button>
+                    <button onclick="navigate('calculator')" class="px-3.5 py-2 rounded-lg btn-accent-gradient text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>New Calculation</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Scrollable Viewport -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- ========================================================= -->
+                <!-- VIEW A: FINANCIAL DASHBOARD                               -->
+                <!-- ========================================================= -->
+                <section id="view-dashboard" class="view-section space-y-6">
+                    
+                    <!-- Top KPI Metric Cards (Semantic colors + Net Profit featured + Real Historical Trends) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                        
+                        <!-- 1. Net Profit (Visually Prominent Hero Card) -->
+                        <div id="dashNetProfitCard" class="card-luxury kpi-card-lift net-profit-featured sm:col-span-2 xl:col-span-1 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-emeraldAccent">Net Profit</span>
+                                <div class="w-8 h-8 rounded-lg bg-emeraldAccent/15 border border-emeraldAccent/30 flex items-center justify-center text-emeraldAccent">
+                                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="dashNetProfit" class="text-2xl sm:text-[26px] font-mono font-bold text-emeraldAccent truncate tracking-tight">$0.00</div>
+                            <div class="flex items-center justify-between mt-2.5">
+                                <span id="dashNetProfitSub" class="text-xs text-textMuted">Realized bottom line</span>
+                                <span id="dashProfitTrendBadge" class="hidden text-[11px] font-mono px-1.5 py-0.5 rounded"></span>
+                            </div>
+                        </div>
+
+                        <!-- 2. Total Revenue (Semantic Emerald) -->
+                        <div class="card-luxury kpi-card-lift">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-medium uppercase tracking-wider text-textMuted">Total Revenue</span>
+                                <div class="w-8 h-8 rounded-lg bg-[#36D399]/10 border border-[#36D399]/25 flex items-center justify-center text-[#36D399]">
+                                    <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="dashTotalRevenue" class="text-2xl font-mono font-bold text-[#36D399] truncate tracking-tight">$0.00</div>
+                            <div class="flex items-center justify-between mt-2.5">
+                                <span class="text-xs text-textMuted">Gross store sales</span>
+                                <span id="dashRevTrendBadge" class="hidden text-[11px] font-mono px-1.5 py-0.5 rounded"></span>
+                            </div>
+                        </div>
+
+                        <!-- 3. Total Expenses (Semantic Orange) -->
+                        <div class="card-luxury kpi-card-lift">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-medium uppercase tracking-wider text-textMuted">Total Expenses</span>
+                                <div class="w-8 h-8 rounded-lg bg-expenseOrange/10 border border-expenseOrange/25 flex items-center justify-center text-expenseOrange">
+                                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="dashTotalExpenses" class="text-2xl font-mono font-bold text-expenseOrange truncate tracking-tight">$0.00</div>
+                            <div class="text-xs text-textMuted mt-2.5">COGS, ads, fees & refunds</div>
+                        </div>
+
+                        <!-- 4. Profit Margin -->
+                        <div class="card-luxury kpi-card-lift">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-medium uppercase tracking-wider text-textMuted">Profit Margin</span>
+                                <div class="w-8 h-8 rounded-lg bg-emeraldAccent/10 border border-emeraldAccent/25 flex items-center justify-center text-emeraldAccent">
+                                    <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="dashProfitMargin" class="text-2xl font-mono font-bold text-textPrimary tracking-tight">0.00%</div>
+                            <div class="text-xs text-textMuted mt-2.5">Weighted net margin</div>
+                        </div>
+
+                        <!-- 5. Advertising Spend & ROAS (Semantic Blue / Accent) -->
+                        <div class="card-luxury kpi-card-lift">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-medium uppercase tracking-wider text-textMuted">Ad Spend & ROAS</span>
+                                <div class="w-8 h-8 rounded-lg bg-roasBlue/10 border border-roasBlue/25 flex items-center justify-center text-roasBlue">
+                                    <i data-lucide="megaphone" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="dashAdSpend" class="text-2xl font-mono font-bold text-textPrimary truncate tracking-tight">$0.00</div>
+                            <div id="dashOverallRoas" class="text-xs font-mono text-roasBlue mt-2.5">Blended ROAS: 0.00x</div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State Banner (Shown ONLY when 0 saved records exist) -->
+                    <div id="dashboardEmptyState" class="card-luxury p-8 sm:p-12 text-center border-dashed border-borderSubtle">
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldAccent/10 border border-emeraldAccent/30 flex items-center justify-center text-emeraldAccent mx-auto mb-4 emerald-glow">
+                            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-textPrimary mb-2">No Saved Financial Data Yet</h3>
+                        <p class="text-sm text-textMuted max-w-md mx-auto mb-6">
+                            ProfitLens never displays fake numbers. Run your first product or ad campaign through the Profit Calculator and click <strong class="text-textPrimary">Save Calculation</strong> to populate your live analytics dashboard.
+                        </p>
+                        <button onclick="navigate('calculator')" class="px-5 py-2.5 rounded-xl btn-accent-gradient text-sm font-semibold inline-flex items-center gap-2">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                            <span>Create Your First Profit Audit</span>
+                        </button>
+                    </div>
+
+                    <!-- Charts & Summary Grid (Shown when data exists) -->
+                    <div id="dashboardChartsGrid" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Revenue vs Expenses Curved Area Chart with Date Range Selector -->
+                        <div class="card-luxury p-6 lg:col-span-2 flex flex-col">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                                <div>
+                                    <h3 class="text-base font-semibold text-textPrimary">Revenue vs. Expenses & Net Profit</h3>
+                                    <p class="text-xs text-textMuted">Smooth trend visualization across your saved financial audits</p>
+                                </div>
+                                <!-- Interactive Date Range Filter -->
+                                <div class="flex items-center gap-1.5 bg-bgSurface p-1 rounded-xl border border-borderSubtle self-start">
+                                    <button onclick="setChartDateRange('7d')" data-range="7d" class="chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium text-textMuted hover:text-textPrimary transition-colors">7D</button>
+                                    <button onclick="setChartDateRange('30d')" data-range="30d" class="chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium text-textMuted hover:text-textPrimary transition-colors">30D</button>
+                                    <button onclick="setChartDateRange('all')" data-range="all" class="chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-bgCard text-emeraldAccent border border-borderSubtle shadow-xs">All Time</button>
+                                </div>
+                            </div>
+                            <div class="relative flex-1 min-h-[280px] w-full">
+                                <canvas id="revExpChart"></canvas>
+                                <!-- Fallback message if Chart.js is blocked offline -->
+                                <div id="chartOfflineFallback" class="hidden h-full flex items-center justify-center text-sm text-textMuted bg-bgSurface/40 rounded-xl p-6 text-center">
+                                    Chart visualization requires internet connection for Chart.js CDN, but all your financial figures and calculations remain 100% active.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Performance Summary -->
+                        <div class="card-luxury p-6 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-base font-semibold text-textPrimary mb-1">Financial Performance Summary</h3>
+                                <p class="text-xs text-textMuted mb-6">Automated health breakdown from your records</p>
+
+                                <div class="space-y-4">
+                                    <div class="p-3.5 rounded-xl bg-bgSurface/80 border border-borderSubtle">
+                                        <div class="flex justify-between text-xs text-textMuted mb-1.5">
+                                            <span>Cost-to-Revenue Ratio</span>
+                                            <span id="summaryCostRatio" class="font-mono text-expenseOrange">0%</span>
+                                        </div>
+                                        <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden">
+                                            <div id="summaryCostBar" class="h-full bg-expenseOrange transition-all duration-500 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3.5 rounded-xl bg-bgSurface/80 border border-borderSubtle">
+                                        <div class="flex justify-between text-xs text-textMuted mb-1.5">
+                                            <span>Net Profit Retention</span>
+                                            <span id="summaryProfitRatio" class="font-mono text-emeraldAccent">0%</span>
+                                        </div>
+                                        <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden">
+                                            <div id="summaryProfitBar" class="h-full bg-emeraldAccent transition-all duration-500 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-2 space-y-2.5 text-sm">
+                                        <div class="flex items-center justify-between py-1.5 border-b border-borderSubtle/60">
+                                            <span class="text-textMuted">Saved Audits</span>
+                                            <span id="summaryTotalCount" class="font-mono font-medium text-textPrimary">0</span>
+                                        </div>
+                                        <div class="flex items-center justify-between py-1.5 border-b border-borderSubtle/60">
+                                            <span class="text-textMuted">Profitable Audits</span>
+                                            <span id="summaryProfitableCount" class="font-mono font-medium text-[#36D399]">0</span>
+                                        </div>
+                                        <div class="flex items-center justify-between py-1.5">
+                                            <span class="text-textMuted">Loss-Making Audits</span>
+                                            <span id="summaryLossCount" class="font-mono font-medium text-lossRed">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-borderSubtle">
+                                <button onclick="navigate('history')" class="w-full py-2.5 rounded-xl bg-bgSurface hover:bg-borderSubtle text-textPrimary text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                                    <span>Inspect Full Calculation Ledger</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-emeraldAccent"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Calculations Table (Shown when data exists) -->
+                    <div id="dashboardRecentSection" class="hidden card-luxury overflow-hidden">
+                        <div class="p-6 border-b border-borderSubtle flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-semibold text-textPrimary">Recent Calculations</h3>
+                                <p class="text-xs text-textMuted">Your latest saved product and campaign profit audits</p>
+                            </div>
+                            <button onclick="navigate('history')" class="text-xs font-medium text-emeraldAccent hover:underline">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-textMuted bg-bgSurface/40">
+                                        <th class="py-3.5 px-6 font-medium">Product / Campaign</th>
+                                        <th class="py-3.5 px-6 font-medium">Date</th>
+                                        <th class="py-3.5 px-6 font-medium text-right">Revenue</th>
+                                        <th class="py-3.5 px-6 font-medium text-right">Expenses</th>
+                                        <th class="py-3.5 px-6 font-medium text-right">Net Profit</th>
+                                        <th class="py-3.5 px-6 font-medium text-right">Margin</th>
+                                        <th class="py-3.5 px-6 font-medium text-right">ROAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashRecentTableBody" class="divide-y divide-borderSubtle/60 text-sm">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW B: PROFIT CALCULATOR                                 -->
+                <!-- ========================================================= -->
+                <section id="view-calculator" class="view-section">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left Column: Input Form -->
+                        <div class="lg:col-span-7 card-luxury p-6 sm:p-8">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 class="text-lg font-semibold text-textPrimary">Unit & Campaign Profit Calculator</h2>
+                                    <p class="text-xs text-textMuted">Enter all revenue and cost components for an exact bottom-line breakdown.</p>
+                                </div>
+                                <button type="button" onclick="resetProfitForm()" class="px-3 py-1.5 rounded-lg bg-bgSurface hover:bg-borderSubtle text-xs font-medium text-textMuted hover:text-textPrimary transition-colors">
+                                    Clear Fields
+                                </button>
+                            </div>
+
+                            <form id="profitCalcForm" onsubmit="handleSaveCalculation(event)" class="space-y-5">
+                                <!-- Product / Campaign Name -->
+                                <div>
+                                    <label for="calcName" class="block text-xs font-medium text-textMuted mb-1.5">Product or Campaign Name <span class="text-emeraldAccent">*</span></label>
+                                    <input type="text" id="calcName" required placeholder="e.g., Posture Corrector — TikTok Q4" class="input-luxury w-full px-4 py-2.5 text-sm">
+                                </div>
+
+                                <!-- Total Revenue -->
+                                <div>
+                                    <label for="calcRevenue" class="block text-xs font-medium text-textMuted mb-1.5">Total Gross Revenue (<span class="currency-label">USD</span>)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="calcRevenue" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-borderSubtle">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-textMuted mb-3">Direct & Operating Expenses</div>
+                                    
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <!-- Product Purchase Cost (COGS) -->
+                                        <div>
+                                            <label for="calcCogs" class="block text-xs font-medium text-textMuted mb-1.5">Product Purchase Cost (COGS)</label>
+                                            <div class="relative">
+                                                <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                                <input type="number" id="calcCogs" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                            </div>
+                                        </div>
+
+                                        <!-- Shipping Expenses -->
+                                        <div>
+                                            <label for="calcShipping" class="block text-xs font-medium text-textMuted mb-1.5">Shipping & Fulfillment</label>
+                                            <div class="relative">
+                                                <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                                <input type="number" id="calcShipping" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                            </div>
+                                        </div>
+
+                                        <!-- Advertising Expenses -->
+                                        <div>
+                                            <label for="calcAds" class="block text-xs font-medium text-textMuted mb-1.5">Advertising Spend (Meta/TikTok)</label>
+                                            <div class="relative">
+                                                <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                                <input type="number" id="calcAds" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                            </div>
+                                        </div>
+
+                                        <!-- Platform Fees -->
+                                        <div>
+                                            <label for="calcPlatform" class="block text-xs font-medium text-textMuted mb-1.5">Platform Fees (Shopify/Apps)</label>
+                                            <div class="relative">
+                                                <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                                <input type="number" id="calcPlatform" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                            </div>
+                                        </div>
+
+                                        <!-- Payment Processing Fees -->
+                                        <div>
+                                            <label for="calcProcessing" class="block text-xs font-medium text-textMuted mb-1.5">Payment Processing (Stripe/PayPal)</label>
+                                            <div class="relative">
+                                                <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                                <input type="number" id="calcProcessing" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                            </div>
+                                        </div>
+
+                                        <!-- Refunds & Returns -->
+                                        <div>
+                                            <label for="calcRefunds" class="block text-xs font-medium text-textMuted mb-1.5">Refunds & Returns</label>
+                                            <div class="relative">
+                                                <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                                <input type="number" id="calcRefunds" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Other Expenses -->
+                                    <div class="mt-4">
+                                        <label for="calcOther" class="block text-xs font-medium text-textMuted mb-1.5">Other Expenses (Packaging, Taxes, Influencers)</label>
+                                        <div class="relative">
+                                            <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                            <input type="number" id="calcOther" step="any" min="0" placeholder="0.00" oninput="calculateProfitLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                                    <button id="saveCalcSubmitBtn" type="submit" class="flex-1 py-3 px-5 rounded-xl btn-accent-gradient font-semibold text-sm flex items-center justify-center gap-2">
+                                        <i data-lucide="save" class="w-4 h-4"></i>
+                                        <span>Save Calculation to Ledger</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Right Column: Live Financial Breakdown -->
+                        <div class="lg:col-span-5 space-y-6">
+                            <!-- Net Profit Hero Card -->
+                            <div id="liveProfitHeroCard" class="card-luxury p-6 sm:p-8 border-emeraldAccent/30 relative overflow-hidden">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-textMuted">Net Profit / Loss</span>
+                                    <span id="liveStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-bgSurface text-textMuted border border-borderSubtle">Awaiting Input</span>
+                                </div>
+                                
+                                <div id="liveNetProfit" class="text-3xl sm:text-4xl font-mono font-bold text-textPrimary my-2">$0.00</div>
+                                
+                                <div class="grid grid-cols-2 gap-4 mt-6 pt-5 border-t border-borderSubtle">
+                                    <div>
+                                        <div class="text-xs text-textMuted mb-1">Net Profit Margin</div>
+                                        <div id="liveMargin" class="text-xl font-mono font-semibold text-textPrimary">0.00%</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-textMuted mb-1">Campaign ROAS</div>
+                                        <div id="liveRoas" class="text-xl font-mono font-semibold text-roasBlue">0.00x</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Expense Breakdown Card -->
+                            <div class="card-luxury p-6">
+                                <h3 class="text-sm font-semibold text-textPrimary mb-4">Financial Breakdown</h3>
+                                
+                                <div class="space-y-3 text-sm">
+                                    <div class="flex justify-between items-center py-2 border-b border-borderSubtle/60">
+                                        <span class="text-textMuted">Gross Revenue</span>
+                                        <span id="breakdownRevenue" class="font-mono font-medium text-[#36D399]">$0.00</span>
+                                    </div>
+                                    <div class="flex justify-between items-center py-2 border-b border-borderSubtle/60">
+                                        <span class="text-textMuted">Total Expenses</span>
+                                        <span id="breakdownTotalExpenses" class="font-mono font-medium text-expenseOrange">$0.00</span>
+                                    </div>
+
+                                    <!-- Individual Expense Shares -->
+                                    <div class="pt-2 space-y-2.5 text-xs">
+                                        <div class="flex justify-between text-textMuted">
+                                            <span>Product Cost (COGS)</span>
+                                            <span id="shareCogs" class="font-mono">$0.00 (0%)</span>
+                                        </div>
+                                        <div class="flex justify-between text-textMuted">
+                                            <span>Advertising Spend</span>
+                                            <span id="shareAds" class="font-mono">$0.00 (0%)</span>
+                                        </div>
+                                        <div class="flex justify-between text-textMuted">
+                                            <span>Shipping & Fulfillment</span>
+                                            <span id="shareShipping" class="font-mono">$0.00 (0%)</span>
+                                        </div>
+                                        <div class="flex justify-between text-textMuted">
+                                            <span>Platform & Processing Fees</span>
+                                            <span id="shareFees" class="font-mono">$0.00 (0%)</span>
+                                        </div>
+                                        <div class="flex justify-between text-textMuted">
+                                            <span>Refunds & Other</span>
+                                            <span id="shareOther" class="font-mono">$0.00 (0%)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW C: ROAS CALCULATOR                                   -->
+                <!-- ========================================================= -->
+                <section id="view-roas" class="view-section">
+                    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- ROAS Inputs -->
+                        <div class="card-luxury p-6 sm:p-8">
+                            <div class="w-10 h-10 rounded-xl bg-emeraldAccent/10 border border-emeraldAccent/30 flex items-center justify-center text-emeraldAccent mb-4">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="text-lg font-semibold text-textPrimary mb-1">ROAS Calculator</h2>
+                            <p class="text-xs text-textMuted mb-6">Measure Return on Ad Spend for Meta, TikTok, or Google campaigns.</p>
+
+                            <div class="space-y-5">
+                                <div>
+                                    <label for="roasRevenueInput" class="block text-xs font-medium text-textMuted mb-1.5">Revenue Generated from Ads (<span class="currency-label">USD</span>)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="roasRevenueInput" step="any" min="0" placeholder="0.00" oninput="calculateRoasLive()" class="input-luxury w-full pl-9 pr-4 py-3 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="roasSpendInput" class="block text-xs font-medium text-textMuted mb-1.5">Advertising Expenditure (<span class="currency-label">USD</span>)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="roasSpendInput" step="any" min="0" placeholder="0.00" oninput="calculateRoasLive()" class="input-luxury w-full pl-9 pr-4 py-3 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="resetRoasForm()" class="w-full py-2.5 rounded-xl bg-bgSurface hover:bg-borderSubtle text-xs font-medium text-textMuted hover:text-textPrimary transition-colors">
+                                    Reset Values
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ROAS Output -->
+                        <div class="card-luxury p-6 sm:p-8 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-textMuted">Calculated Return on Ad Spend</span>
+                                <div class="mt-4 flex items-baseline gap-3">
+                                    <span id="roasMultiplierOutput" class="text-5xl font-mono font-bold text-emeraldAccent">0.00x</span>
+                                    <span id="roasPercentOutput" class="text-lg font-mono text-textMuted">(0%)</span>
+                                </div>
+
+                                <div id="roasInterpretationBox" class="mt-6 p-4 rounded-xl bg-bgSurface border border-borderSubtle">
+                                    <div id="roasRatingTitle" class="text-sm font-semibold text-textPrimary mb-1">Enter Ad Numbers</div>
+                                    <p id="roasRatingDesc" class="text-xs text-textMuted leading-relaxed">
+                                        Enter your ad-attributed revenue and total ad spend to see how many dollars you earn for every $1 spent on ads.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-borderSubtle text-xs text-textMuted flex justify-between">
+                                <span>Formula:</span>
+                                <span class="font-mono text-textPrimary">Ad Revenue ÷ Ad Spend</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW D: BREAK-EVEN CALCULATOR                             -->
+                <!-- ========================================================= -->
+                <section id="view-breakeven" class="view-section">
+                    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Break-even Inputs -->
+                        <div class="card-luxury p-6 sm:p-8">
+                            <div class="w-10 h-10 rounded-xl bg-emeraldAccent/10 border border-emeraldAccent/30 flex items-center justify-center text-emeraldAccent mb-4">
+                                <i data-lucide="scale" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="text-lg font-semibold text-textPrimary mb-1">Break-Even Unit Calculator</h2>
+                            <p class="text-xs text-textMuted mb-6">Determine exact unit sales required to cover all fixed business expenses.</p>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="bePrice" class="block text-xs font-medium text-textMuted mb-1.5">Selling Price Per Unit (<span class="currency-label">USD</span>)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="bePrice" step="any" min="0" placeholder="0.00" oninput="calculateBreakEvenLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="beUnitCost" class="block text-xs font-medium text-textMuted mb-1.5">Product Cost Per Unit (<span class="currency-label">USD</span>)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="beUnitCost" step="any" min="0" placeholder="0.00" oninput="calculateBreakEvenLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="beOtherVar" class="block text-xs font-medium text-textMuted mb-1.5">Other Variable Costs Per Unit (Shipping/Fees)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="beOtherVar" step="any" min="0" placeholder="0.00" oninput="calculateBreakEvenLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="beFixedCosts" class="block text-xs font-medium text-textMuted mb-1.5">Total Fixed Costs (Overhead/Retainers/Apps)</label>
+                                    <div class="relative">
+                                        <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted font-mono text-sm">$</span>
+                                        <input type="number" id="beFixedCosts" step="any" min="0" placeholder="0.00" oninput="calculateBreakEvenLive()" class="input-luxury w-full pl-9 pr-4 py-2.5 text-sm font-mono">
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="resetBreakEvenForm()" class="w-full py-2.5 rounded-xl bg-bgSurface hover:bg-borderSubtle text-xs font-medium text-textMuted hover:text-textPrimary transition-colors">
+                                    Reset Values
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Break-even Output -->
+                        <div class="card-luxury p-6 sm:p-8 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-textMuted">Required Sales Volume</span>
+                                <div class="mt-4 flex items-baseline gap-2">
+                                    <span id="beUnitsOutput" class="text-5xl font-mono font-bold text-emeraldAccent">0</span>
+                                    <span class="text-sm font-medium text-textMuted">units</span>
+                                </div>
+                                <p class="text-xs text-textMuted mt-1">Rounded up to the next whole unit</p>
+
+                                <div id="beAlertBox" class="hidden mt-4 p-3.5 rounded-xl bg-lossRed/10 border border-lossRed/30 text-xs text-lossRed">
+                                    Selling price must exceed total variable costs per unit to generate positive contribution margin.
+                                </div>
+
+                                <div class="mt-6 space-y-3 pt-5 border-t border-borderSubtle text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-textMuted">Contribution Margin / Unit</span>
+                                        <span id="beContributionOutput" class="font-mono font-semibold text-textPrimary">$0.00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-textMuted">Break-Even Revenue Target</span>
+                                        <span id="beRevenueTargetOutput" class="font-mono font-semibold text-emeraldAccent">$0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-borderSubtle text-xs text-textMuted flex justify-between">
+                                <span>Formula:</span>
+                                <span class="font-mono text-textPrimary">Fixed Costs ÷ Unit Contribution</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW E: CALCULATION HISTORY & CSV EXPORT                  -->
+                <!-- ========================================================= -->
+                <section id="view-history" class="view-section space-y-6">
+                    <div class="card-luxury p-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h2 class="text-lg font-semibold text-textPrimary">Saved Calculation Ledger</h2>
+                                <p class="text-xs text-textMuted">All saved product and campaign profit audits stored locally in your browser.</p>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                                <!-- Search Input -->
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="historySearchInput" oninput="renderHistoryTable()" placeholder="Search product or campaign..." class="input-luxury pl-9 pr-4 py-2 text-sm w-full sm:w-64">
+                                </div>
+
+                                <!-- Export CSV Button -->
+                                <button onclick="exportHistoryToCSV()" class="px-4 py-2 rounded-xl bg-bgSurface hover:bg-borderSubtle border border-borderSubtle text-textPrimary text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4 text-emeraldAccent"></i>
+                                    <span>Export CSV</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Ledger Table -->
+                        <div class="overflow-x-auto rounded-xl border border-borderSubtle">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-textMuted bg-bgSurface/60">
+                                        <th class="py-3.5 px-4 font-medium">Product / Campaign</th>
+                                        <th class="py-3.5 px-4 font-medium">Date</th>
+                                        <th class="py-3.5 px-4 font-medium text-right">Revenue</th>
+                                        <th class="py-3.5 px-4 font-medium text-right">Expenses</th>
+                                        <th class="py-3.5 px-4 font-medium text-right">Net Profit</th>
+                                        <th class="py-3.5 px-4 font-medium text-right">Margin</th>
+                                        <th class="py-3.5 px-4 font-medium text-right">ROAS</th>
+                                        <th class="py-3.5 px-4 font-medium text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-borderSubtle/60 text-sm">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW F: SETTINGS                                          -->
+                <!-- ========================================================= -->
+                <section id="view-settings" class="view-section">
+                    <div class="max-w-3xl mx-auto space-y-6">
+                        
+                        <!-- Workspace Preferences -->
+                        <div class="card-luxury p-6 sm:p-8">
+                            <h2 class="text-lg font-semibold text-textPrimary mb-1">Workspace & Display Currency</h2>
+                            <p class="text-xs text-textMuted mb-6">Customize your store profile and display currency formatting.</p>
+
+                            <div class="space-y-5">
+                                <div>
+                                    <label for="settingStoreName" class="block text-xs font-medium text-textMuted mb-1.5">Business / Store Name</label>
+                                    <input type="text" id="settingStoreName" placeholder="My Ecommerce Store" class="input-luxury w-full px-4 py-2.5 text-sm">
+                                </div>
+
+                                <div>
+                                    <label for="settingCurrency" class="block text-xs font-medium text-textMuted mb-1.5">Display Currency Symbol</label>
+                                    <select id="settingCurrency" class="input-luxury w-full px-4 py-2.5 text-sm">
+                                        <option value="USD">USD ($) — United States Dollar</option>
+                                        <option value="PKR">PKR (Rs) — Pakistani Rupee</option>
+                                        <option value="GBP">GBP (£) — British Pound Sterling</option>
+                                        <option value="EUR">EUR (€) — Euro</option>
+                                    </select>
+                                    
+                                    <!-- Clear Currency Conversion Notice -->
+                                    <div class="mt-3 p-3.5 rounded-xl bg-bgSurface border border-borderSubtle flex items-start gap-3">
+                                        <i data-lucide="info" class="w-4 h-4 text-emeraldAccent shrink-0 mt-0.5"></i>
+                                        <p class="text-xs text-textMuted leading-relaxed">
+                                            <strong class="text-textPrimary">Display Formatting Only:</strong> Changing the currency updates the currency symbol and formatting across ProfitLens. It does <em>not</em> apply live foreign exchange rate conversions to your stored numerical amounts.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2">
+                                    <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl btn-accent-gradient text-sm font-semibold">
+                                        Save Preferences
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================================================= -->
+                        <!-- NEW: ADVANCED APPEARANCE & THEME SYSTEM            -->
+                        <!-- ================================================= -->
+                        <div class="card-luxury p-6 sm:p-8">
+                            <div class="flex items-center justify-between mb-1">
+                                <h2 class="text-lg font-semibold text-textPrimary">Appearance & Theme System</h2>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emeraldAccent/10 text-emeraldAccent border border-emeraldAccent/30">Dark Luxury</span>
+                            </div>
+                            <p class="text-xs text-textMuted mb-6">Personalize your accent palette, motion smoothness, and interface density.</p>
+
+                            <div class="space-y-6">
+                                <!-- 6 Accent Theme Swatches -->
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-3">Accent Color Theme</label>
+                                    <div id="themeSelectorGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                        <!-- Populated dynamically from ACCENT_THEMES -->
+                                    </div>
+                                </div>
+
+                                <!-- Animation Intensity & Dashboard Density -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-borderSubtle">
+                                    <div>
+                                        <label for="settingAnimIntensity" class="block text-xs font-medium text-textMuted mb-1.5">Animation Intensity</label>
+                                        <select id="settingAnimIntensity" onchange="updateAppearanceLive()" class="input-luxury w-full px-4 py-2.5 text-sm">
+                                            <option value="low">Low — Crisp & Minimal Motion</option>
+                                            <option value="medium">Medium — Balanced SaaS Smoothness</option>
+                                            <option value="high">High — Expressive Transitions</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="settingDensity" class="block text-xs font-medium text-textMuted mb-1.5">Dashboard Density</label>
+                                        <select id="settingDensity" onchange="updateAppearanceLive()" class="input-luxury w-full px-4 py-2.5 text-sm">
+                                            <option value="comfortable">Comfortable — Luxury Breathing Room</option>
+                                            <option value="compact">Compact — High Data Density</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Sidebar Collapse Preference -->
+                                <div class="pt-4 border-t border-borderSubtle flex items-center justify-between">
+                                    <div>
+                                        <div class="text-sm font-medium text-textPrimary">Default Collapsed Sidebar (Desktop)</div>
+                                        <div class="text-xs text-textMuted">Keep the navigation rail compact for maximum chart width.</div>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="settingSidebarCollapsed" onchange="updateAppearanceLive()" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-bgSurface border border-borderSubtle peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-bgMain after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-textMuted peer-checked:after:bg-bgMain after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emeraldAccent"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Management / Danger Zone -->
+                        <div class="card-luxury p-6 sm:p-8 border-lossRed/30">
+                            <h3 class="text-base font-semibold text-textPrimary mb-1">Data Management</h3>
+                            <p class="text-xs text-textMuted mb-5">Your calculations are saved locally in this browser's storage. Export a CSV backup before clearing records.</p>
+
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-lossRed/5 border border-lossRed/20">
+                                <div>
+                                    <div class="text-sm font-medium text-textPrimary">Clear All Calculation History</div>
+                                    <div class="text-xs text-textMuted">Permanently delete all saved profit audits from this browser.</div>
+                                </div>
+                                <button onclick="confirmClearAllHistory()" class="px-4 py-2 rounded-lg bg-lossRed hover:bg-red-500 text-bgMain text-xs font-semibold transition-colors shrink-0">
+                                    Clear History
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * PROFITLENS CORE ENGINE
+         * Architecture: Local-first state management via localStorage,
+         * pure financial math functions, dynamic theme engine, and reactive DOM updates.
+         */
+
+        // Storage Keys (Preserving exact keys so existing saved data remains 100% intact)
+        const STORAGE_KEYS = {
+            CALCULATIONS: 'profitlens_calculations_v1',
+            SETTINGS: 'profitlens_settings_v1'
+        };
+
+        // 6 Luxury Accent Themes
+        const ACCENT_THEMES = {
+            emerald: {
+                id: 'emerald',
+                name: 'Emerald Luxury',
+                primary: '#36D399',
+                deep: '#123D31',
+                rgb: '54, 211, 153',
+                deepRgb: '18, 61, 49'
+            },
+            blue: {
+                id: 'blue',
+                name: 'Electric Blue',
+                primary: '#579BFF',
+                deep: '#142D52',
+                rgb: '87, 155, 255',
+                deepRgb: '20, 45, 82'
+            },
+            purple: {
+                id: 'purple',
+                name: 'Royal Purple',
+                primary: '#A78BFA',
+                deep: '#35215F',
+                rgb: '167, 139, 250',
+                deepRgb: '53, 33, 95'
+            },
+            orange: {
+                id: 'orange',
+                name: 'Sunset Orange',
+                primary: '#FF9D5C',
+                deep: '#59301C',
+                rgb: '255, 157, 92',
+                deepRgb: '89, 48, 28'
+            },
+            cyan: {
+                id: 'cyan',
+                name: 'Cyber Cyan',
+                primary: '#36D9E8',
+                deep: '#12434A',
+                rgb: '54, 217, 232',
+                deepRgb: '18, 67, 74'
+            },
+            rose: {
+                id: 'rose',
+                name: 'Rose Gold',
+                primary: '#F09AAE',
+                deep: '#542936',
+                rgb: '240, 154, 174',
+                deepRgb: '84, 41, 54'
+            }
+        };
+
+        // Currency Metadata (Display formatting only)
+        const CURRENCIES = {
+            USD: { code: 'USD', symbol: '$', locale: 'en-US' },
+            PKR: { code: 'PKR', symbol: 'Rs ', locale: 'en-PK' },
+            GBP: { code: 'GBP', symbol: '£', locale: 'en-GB' },
+            EUR: { code: 'EUR', symbol: '€', locale: 'de-DE' }
+        };
+
+        // Application State
+        let state = {
+            calculations: [],
+            settings: {
+                storeName: 'My Ecommerce Store',
+                currency: 'USD',
+                theme: 'emerald',
+                animationIntensity: 'medium',
+                density: 'comfortable',
+                sidebarCollapsed: false
+            },
+            currentView: 'dashboard',
+            chartDateRange: 'all',
+            chartInstance: null
+        };
+
+        // =====================================================================
+        // 1. INITIALIZATION & STORAGE
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current year in footer
+            document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+            // Load persisted data from localStorage
+            loadFromStorage();
+
+            // Render Theme Swatches in Settings
+            renderThemeSelector();
+
+            // Initialize Lucide icons safely
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            // Apply initial currency symbols, theme & appearance settings
+            applySettingsToUI();
+
+            // Initialize calculators at zero state
+            calculateProfitLive();
+            calculateRoasLive();
+            calculateBreakEvenLive();
+
+            // Render dashboard & history
+            refreshAllDataViews();
+        });
+
+        function loadFromStorage() {
+            try {
+                const savedCalcs = localStorage.getItem(STORAGE_KEYS.CALCULATIONS);
+                if (savedCalcs) {
+                    const parsed = JSON.parse(savedCalcs);
+                    if (Array.isArray(parsed)) {
+                        state.calculations = parsed;
+                    }
+                }
+
+                const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (savedSettings) {
+                    const parsedSettings = JSON.parse(savedSettings);
+                    state.settings = { ...state.settings, ...parsedSettings };
+                }
+            } catch (err) {
+                console.error('Failed to read from localStorage:', err);
+            }
+        }
+
+        function saveCalculationsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CALCULATIONS, JSON.stringify(state.calculations));
+            } catch (err) {
+                showToast('Unable to save data to browser storage.', 'error');
+            }
+        }
+
+        function saveSettingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+            } catch (err) {
+                showToast('Unable to save settings to browser storage.', 'error');
+            }
+        }
+
+        // =====================================================================
+        // 2. FORMATTING UTILITIES
+        // =====================================================================
+        function formatMoney(amount) {
+            const num = Number(amount) || 0;
+            const curr = CURRENCIES[state.settings.currency] || CURRENCIES.USD;
+            const isNegative = num < 0;
+            const absFormatted = Math.abs(num).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return `${isNegative ? '-' : ''}${curr.symbol}${absFormatted}`;
+        }
+
+        function formatPercent(val) {
+            const num = Number(val) || 0;
+            return `${num.toFixed(2)}%`;
+        }
+
+        function formatRoas(val) {
+            const num = Number(val) || 0;
+            return `${num.toFixed(2)}x`;
+        }
+
+        function sanitizeInput(id) {
+            const el = document.getElementById(id);
+            if (!el) return 0;
+            const val = parseFloat(el.value);
+            return isNaN(val) || val < 0 ? 0 : val;
+        }
+
+        // =====================================================================
+        // 3. NAVIGATION & ROUTING
+        // =====================================================================
+        function enterApp(targetView = 'dashboard') {
+            document.getElementById('landingView').classList.add('hidden');
+            document.getElementById('appWorkspace').classList.remove('hidden');
+            navigate(targetView);
+        }
+
+        function switchToLanding() {
+            document.getElementById('appWorkspace').classList.add('hidden');
+            document.getElementById('landingView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigate(viewName) {
+            state.currentView = viewName;
+
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+
+            // Show target view
+            const targetEl = document.getElementById(`view-${viewName}`);
+            if (targetEl) {
+                targetEl.classList.add('active');
+            }
+
+            // Update sidebar active state with animated indicator
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.classList.add('active-nav');
+                    btn.classList.remove('text-textMuted');
+                } else {
+                    btn.classList.remove('active-nav');
+                    btn.classList.add('text-textMuted');
+                }
+            });
+
+            // Update header title
+            const titles = {
+                dashboard: 'Financial Overview',
+                calculator: 'Profit Calculator',
+                roas: 'ROAS Calculator',
+                breakeven: 'Break-Even Calculator',
+                history: 'Calculation History',
+                settings: 'Workspace & Appearance'
+            };
+            document.getElementById('pageHeaderTitle').textContent = titles[viewName] || 'ProfitLens';
+
+            // Close mobile sidebar if open
+            toggleMobileSidebar(false);
+
+            // Re-render dashboard chart if returning to dashboard
+            if (viewName === 'dashboard') {
+                renderDashboard();
+            }
+        }
+
+        function toggleMobileSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobileSidebarBackdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function toggleSidebarCollapse() {
+            state.settings.sidebarCollapsed = !state.settings.sidebarCollapsed;
+            saveSettingsToStorage();
+            applyAppearanceClasses();
+        }
+
+        function setChartDateRange(range) {
+            state.chartDateRange = range;
+            document.querySelectorAll('.chart-range-btn').forEach(btn => {
+                if (btn.dataset.range === range) {
+                    btn.className = 'chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-bgCard text-emeraldAccent border border-borderSubtle shadow-xs';
+                } else {
+                    btn.className = 'chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium text-textMuted hover:text-textPrimary transition-colors';
+                }
+            });
+            renderDashboard();
+        }
+
+        // =====================================================================
+        // 4. PROFIT CALCULATOR LOGIC
+        // =====================================================================
+        function getProfitCalculatorValues() {
+            const name = document.getElementById('calcName').value.trim();
+            const revenue = sanitizeInput('calcRevenue');
+            const cogs = sanitizeInput('calcCogs');
+            const shipping = sanitizeInput('calcShipping');
+            const ads = sanitizeInput('calcAds');
+            const platform = sanitizeInput('calcPlatform');
+            const processing = sanitizeInput('calcProcessing');
+            const refunds = sanitizeInput('calcRefunds');
+            const other = sanitizeInput('calcOther');
+
+            const totalExpenses = cogs + shipping + ads + platform + processing + refunds + other;
+            const netProfit = revenue - totalExpenses;
+            const profitMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+            const roas = ads > 0 ? (revenue / ads) : 0;
+
+            return {
+                name,
+                revenue,
+                cogs,
+                shipping,
+                ads,
+                platform,
+                processing,
+                refunds,
+                other,
+                totalExpenses,
+                netProfit,
+                profitMargin,
+                roas
+            };
+        }
+
+        function calculateProfitLive() {
+            const data = getProfitCalculatorValues();
+
+            // Update Hero Output
+            const netProfitEl = document.getElementById('liveNetProfit');
+            const heroCard = document.getElementById('liveProfitHeroCard');
+            const statusBadge = document.getElementById('liveStatusBadge');
+
+            netProfitEl.textContent = formatMoney(data.netProfit);
+            document.getElementById('liveMargin').textContent = formatPercent(data.profitMargin);
+            document.getElementById('liveRoas').textContent = data.ads > 0 ? formatRoas(data.roas) : 'N/A (0 Ad Spend)';
+
+            // Color coding for profit vs loss
+            if (data.revenue === 0 && data.totalExpenses === 0) {
+                netProfitEl.className = 'text-3xl sm:text-4xl font-mono font-bold text-textPrimary my-2';
+                heroCard.style.borderColor = '#23323A';
+                statusBadge.textContent = 'Awaiting Input';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-bgSurface text-textMuted border border-borderSubtle';
+            } else if (data.netProfit >= 0) {
+                netProfitEl.className = 'text-3xl sm:text-4xl font-mono font-bold text-emeraldAccent my-2';
+                heroCard.style.borderColor = 'rgba(88, 214, 160, 0.45)';
+                statusBadge.textContent = 'Profitable';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30';
+            } else {
+                netProfitEl.className = 'text-3xl sm:text-4xl font-mono font-bold text-lossRed my-2';
+                heroCard.style.borderColor = 'rgba(255, 124, 124, 0.45)';
+                statusBadge.textContent = 'Net Loss';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-lossRed/15 text-lossRed border border-lossRed/30';
+            }
+
+            // Update Breakdown Table
+            document.getElementById('breakdownRevenue').textContent = formatMoney(data.revenue);
+            document.getElementById('breakdownTotalExpenses').textContent = formatMoney(data.totalExpenses);
+
+            const calcShare = (part) => {
+                if (data.totalExpenses <= 0) return '0%';
+                return `${((part / data.totalExpenses) * 100).toFixed(1)}%`;
+            };
+
+            document.getElementById('shareCogs').textContent = `${formatMoney(data.cogs)} (${calcShare(data.cogs)})`;
+            document.getElementById('shareAds').textContent = `${formatMoney(data.ads)} (${calcShare(data.ads)})`;
+            document.getElementById('shareShipping').textContent = `${formatMoney(data.shipping)} (${calcShare(data.shipping)})`;
+            
+            const combinedFees = data.platform + data.processing;
+            document.getElementById('shareFees').textContent = `${formatMoney(combinedFees)} (${calcShare(combinedFees)})`;
+            
+            const combinedOther = data.refunds + data.other;
+            document.getElementById('shareOther').textContent = `${formatMoney(combinedOther)} (${calcShare(combinedOther)})`;
+        }
+
+        function handleSaveCalculation(e) {
+            e.preventDefault();
+            const data = getProfitCalculatorValues();
+
+            if (!data.name) {
+                showToast('Please enter a product or campaign name.', 'error');
+                document.getElementById('calcName').focus();
+                return;
+            }
+
+            // Subtle loading feedback on submit button
+            const submitBtn = document.getElementById('saveCalcSubmitBtn');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Saving Audit...</span>`;
+            if (window.lucide) lucide.createIcons();
+
+            setTimeout(() => {
+                const record = {
+                    id: 'calc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                    date: new Date().toISOString(),
+                    ...data
+                };
+
+                // Add newest record to top of array
+                state.calculations.unshift(record);
+                saveCalculationsToStorage();
+                refreshAllDataViews();
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHTML;
+                if (window.lucide) lucide.createIcons();
+
+                showToast(`Saved "${data.name}" to your financial ledger.`, 'success');
+            }, 220);
+        }
+
+        function resetProfitForm() {
+            document.getElementById('profitCalcForm').reset();
+            calculateProfitLive();
+            showToast('Calculator fields cleared.', 'info');
+        }
+
+        // =====================================================================
+        // 5. ROAS CALCULATOR LOGIC
+        // =====================================================================
+        function calculateRoasLive() {
+            const adRev = sanitizeInput('roasRevenueInput');
+            const adSpend = sanitizeInput('roasSpendInput');
+
+            const multEl = document.getElementById('roasMultiplierOutput');
+            const pctEl = document.getElementById('roasPercentOutput');
+            const titleEl = document.getElementById('roasRatingTitle');
+            const descEl = document.getElementById('roasRatingDesc');
+
+            if (adSpend <= 0) {
+                multEl.textContent = '0.00x';
+                pctEl.textContent = '(0%)';
+                multEl.className = 'text-5xl font-mono font-bold text-textMuted';
+                titleEl.textContent = adRev > 0 ? 'Zero Ad Spend Entered' : 'Enter Ad Numbers';
+                descEl.textContent = adRev > 0
+                    ? 'Advertising expenditure is $0.00. Enter an ad spend greater than zero to compute ROAS.'
+                    : 'Enter your ad-attributed revenue and total ad spend to see how many dollars you earn for every $1 spent on ads.';
+                return;
+            }
+
+            const roas = adRev / adSpend;
+            const roasPct = roas * 100;
+
+            multEl.textContent = formatRoas(roas);
+            pctEl.textContent = `(${roasPct.toFixed(0)}%)`;
+
+            if (roas >= 3.0) {
+                multEl.className = 'text-5xl font-mono font-bold text-emeraldAccent';
+                titleEl.textContent = 'Strong Scaling Efficiency';
+                descEl.textContent = `You are generating ${formatMoney(roas)} in revenue for every ${formatMoney(1)} spent on ads. Strong candidate for vertical scaling if net margins allow.`;
+            } else if (roas >= 1.5) {
+                multEl.className = 'text-5xl font-mono font-bold text-textPrimary';
+                titleEl.textContent = 'Moderate Return — Check Product Margins';
+                descEl.textContent = `You are generating ${formatMoney(roas)} per ${formatMoney(1)} spent. Verify that your COGS and shipping fees leave positive net profit at this ROAS.`;
+            } else {
+                multEl.className = 'text-5xl font-mono font-bold text-lossRed';
+                titleEl.textContent = 'Low / Unprofitable ROAS';
+                descEl.textContent = `Generating ${formatMoney(roas)} per ${formatMoney(1)} spent typically results in a net loss after product and fulfillment costs.`;
+            }
+        }
+
+        function resetRoasForm() {
+            document.getElementById('roasRevenueInput').value = '';
+            document.getElementById('roasSpendInput').value = '';
+            calculateRoasLive();
+            showToast('ROAS calculator reset.', 'info');
+        }
+
+        // =====================================================================
+        // 6. BREAK-EVEN CALCULATOR LOGIC
+        // =====================================================================
+        function calculateBreakEvenLive() {
+            const sellingPrice = sanitizeInput('bePrice');
+            const unitCost = sanitizeInput('beUnitCost');
+            const otherVar = sanitizeInput('beOtherVar');
+            const fixedCosts = sanitizeInput('beFixedCosts');
+
+            const totalVarCost = unitCost + otherVar;
+            const contributionPerUnit = sellingPrice - totalVarCost;
+
+            const unitsEl = document.getElementById('beUnitsOutput');
+            const contribEl = document.getElementById('beContributionOutput');
+            const revTargetEl = document.getElementById('beRevenueTargetOutput');
+            const alertBox = document.getElementById('beAlertBox');
+
+            contribEl.textContent = formatMoney(contributionPerUnit);
+
+            if (sellingPrice === 0 && fixedCosts === 0) {
+                alertBox.classList.add('hidden');
+                unitsEl.textContent = '0';
+                unitsEl.className = 'text-5xl font-mono font-bold text-emeraldAccent';
+                revTargetEl.textContent = formatMoney(0);
+                return;
+            }
+
+            if (contributionPerUnit <= 0) {
+                alertBox.classList.remove('hidden');
+                unitsEl.textContent = '∞';
+                unitsEl.className = 'text-5xl font-mono font-bold text-lossRed';
+                revTargetEl.textContent = 'N/A';
+                return;
+            }
+
+            alertBox.classList.add('hidden');
+            const breakEvenUnits = fixedCosts > 0 ? Math.ceil(fixedCosts / contributionPerUnit) : 0;
+            const breakEvenRevenue = breakEvenUnits * sellingPrice;
+
+            unitsEl.textContent = breakEvenUnits.toLocaleString('en-US');
+            unitsEl.className = 'text-5xl font-mono font-bold text-emeraldAccent';
+            revTargetEl.textContent = formatMoney(breakEvenRevenue);
+        }
+
+        function resetBreakEvenForm() {
+            document.getElementById('bePrice').value = '';
+            document.getElementById('beUnitCost').value = '';
+            document.getElementById('beOtherVar').value = '';
+            document.getElementById('beFixedCosts').value = '';
+            calculateBreakEvenLive();
+            showToast('Break-even calculator reset.', 'info');
+        }
+
+        // =====================================================================
+        // 7. DASHBOARD ANALYTICS, ANIMATED COUNTERS & CHARTING
+        // =====================================================================
+        function animateNumberValue(element, targetValue, formatterFn) {
+            if (!element) return;
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const intensity = state.settings.animationIntensity || 'medium';
+
+            if (prefersReduced || intensity === 'low') {
+                element.textContent = formatterFn(targetValue);
+                element.dataset.currentVal = targetValue;
+                return;
+            }
+
+            const startValue = parseFloat(element.dataset.currentVal) || 0;
+            if (Math.abs(targetValue - startValue) < 0.001) {
+                element.textContent = formatterFn(targetValue);
+                return;
+            }
+
+            const duration = intensity === 'high' ? 850 : 480;
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease-out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = startValue + (targetValue - startValue) * eased;
+                element.textContent = formatterFn(current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    element.textContent = formatterFn(targetValue);
+                    element.dataset.currentVal = targetValue;
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        function refreshAllDataViews() {
+            document.getElementById('historyCountBadge').textContent = state.calculations.length;
+            renderDashboard();
+            renderHistoryTable();
+        }
+
+        function renderDashboard() {
+            const records = state.calculations;
+            const hasData = records.length > 0;
+
+            // Toggle Empty State vs Data Grids
+            const emptyState = document.getElementById('dashboardEmptyState');
+            const chartsGrid = document.getElementById('dashboardChartsGrid');
+            const recentSection = document.getElementById('dashboardRecentSection');
+
+            if (!hasData) {
+                emptyState.classList.remove('hidden');
+                chartsGrid.classList.add('hidden');
+                chartsGrid.classList.remove('grid');
+                recentSection.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                chartsGrid.classList.remove('hidden');
+                chartsGrid.classList.add('grid');
+                recentSection.classList.remove('hidden');
+            }
+
+            // Aggregate Real Saved Totals
+            let totalRev = 0;
+            let totalExp = 0;
+            let totalAds = 0;
+            let profitableCount = 0;
+            let lossCount = 0;
+
+            records.forEach(item => {
+                totalRev += Number(item.revenue) || 0;
+                totalExp += Number(item.totalExpenses) || 0;
+                totalAds += Number(item.ads) || 0;
+                if ((Number(item.netProfit) || 0) >= 0) {
+                    profitableCount++;
+                } else {
+                    lossCount++;
+                }
+            });
+
+            const netProfit = totalRev - totalExp;
+            const margin = totalRev > 0 ? (netProfit / totalRev) * 100 : 0;
+            const blendedRoas = totalAds > 0 ? (totalRev / totalAds) : 0;
+
+            // Update KPI Cards with Animated Counters
+            animateNumberValue(document.getElementById('dashTotalRevenue'), totalRev, formatMoney);
+            animateNumberValue(document.getElementById('dashTotalExpenses'), totalExp, formatMoney);
+            
+            const dashNetEl = document.getElementById('dashNetProfit');
+            dashNetEl.className = `text-2xl sm:text-[26px] font-mono font-bold truncate tracking-tight ${netProfit >= 0 ? 'text-emeraldAccent' : 'text-lossRed'}`;
+            animateNumberValue(dashNetEl, netProfit, formatMoney);
+
+            animateNumberValue(document.getElementById('dashProfitMargin'), margin, formatPercent);
+            animateNumberValue(document.getElementById('dashAdSpend'), totalAds, formatMoney);
+            
+            document.getElementById('dashOverallRoas').textContent = totalAds > 0 
+                ? `Blended ROAS: ${formatRoas(blendedRoas)}` 
+                : 'Blended ROAS: N/A';
+
+            // Real Historical Trend Indicators (Only shown when >= 2 historical records exist)
+            const profitTrendEl = document.getElementById('dashProfitTrendBadge');
+            const revTrendEl = document.getElementById('dashRevTrendBadge');
+            if (records.length >= 2) {
+                const latest = records[0];
+                const previous = records[1];
+
+                if (previous.netProfit !== 0) {
+                    const diffPct = ((latest.netProfit - previous.netProfit) / Math.abs(previous.netProfit)) * 100;
+                    const isUp = diffPct >= 0;
+                    profitTrendEl.textContent = `${isUp ? '↑' : '↓'} ${Math.abs(diffPct).toFixed(0)}% vs prev`;
+                    profitTrendEl.className = `text-[11px] font-mono px-1.5 py-0.5 rounded ${isUp ? 'bg-emeraldAccent/15 text-emeraldAccent' : 'bg-lossRed/15 text-lossRed'}`;
+                    profitTrendEl.classList.remove('hidden');
+                } else {
+                    profitTrendEl.classList.add('hidden');
+                }
+
+                if (previous.revenue > 0) {
+                    const revDiffPct = ((latest.revenue - previous.revenue) / previous.revenue) * 100;
+                    const isUp = revDiffPct >= 0;
+                    revTrendEl.textContent = `${isUp ? '↑' : '↓'} ${Math.abs(revDiffPct).toFixed(0)}%`;
+                    revTrendEl.className = `text-[11px] font-mono px-1.5 py-0.5 rounded ${isUp ? 'bg-[#36D399]/15 text-[#36D399]' : 'bg-lossRed/15 text-lossRed'}`;
+                    revTrendEl.classList.remove('hidden');
+                } else {
+                    revTrendEl.classList.add('hidden');
+                }
+            } else {
+                profitTrendEl.classList.add('hidden');
+                revTrendEl.classList.add('hidden');
+            }
+
+            if (!hasData) return;
+
+            // Update Performance Summary Bars
+            const costRatio = totalRev > 0 ? Math.min(100, Math.max(0, (totalExp / totalRev) * 100)) : 0;
+            const profitRetention = totalRev > 0 ? Math.min(100, Math.max(0, (netProfit / totalRev) * 100)) : 0;
+
+            document.getElementById('summaryCostRatio').textContent = `${costRatio.toFixed(1)}%`;
+            document.getElementById('summaryCostBar').style.width = `${costRatio}%`;
+
+            document.getElementById('summaryProfitRatio').textContent = `${profitRetention.toFixed(1)}%`;
+            document.getElementById('summaryProfitBar').style.width = `${profitRetention}%`;
+
+            document.getElementById('summaryTotalCount').textContent = records.length;
+            document.getElementById('summaryProfitableCount').textContent = profitableCount;
+            document.getElementById('summaryLossCount').textContent = lossCount;
+
+            // Populate Recent Calculations (Top 5)
+            const recentBody = document.getElementById('dashRecentTableBody');
+            recentBody.innerHTML = records.slice(0, 5).map(item => {
+                const isProfit = item.netProfit >= 0;
+                const formattedDate = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                return `
+                    <tr class="hover:bg-bgSurface/40 transition-colors">
+                        <td class="py-3.5 px-6 font-medium text-textPrimary">${escapeHTML(item.name)}</td>
+                        <td class="py-3.5 px-6 text-xs text-textMuted">${formattedDate}</td>
+                        <td class="py-3.5 px-6 text-right font-mono text-[#36D399]">${formatMoney(item.revenue)}</td>
+                        <td class="py-3.5 px-6 text-right font-mono text-expenseOrange">${formatMoney(item.totalExpenses)}</td>
+                        <td class="py-3.5 px-6 text-right font-mono font-semibold ${isProfit ? 'text-emeraldAccent' : 'text-lossRed'}">${formatMoney(item.netProfit)}</td>
+                        <td class="py-3.5 px-6 text-right font-mono text-textPrimary">${formatPercent(item.profitMargin)}</td>
+                        <td class="py-3.5 px-6 text-right font-mono text-roasBlue">${item.ads > 0 ? formatRoas(item.roas) : '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Render Smooth Curved Gradient Area Chart
+            renderRevenueExpenseChart(records);
+        }
+
+        function renderRevenueExpenseChart(records) {
+            const canvas = document.getElementById('revExpChart');
+            const fallback = document.getElementById('chartOfflineFallback');
+
+            if (!window.Chart) {
+                canvas.classList.add('hidden');
+                fallback.classList.remove('hidden');
+                return;
+            }
+
+            canvas.classList.remove('hidden');
+            fallback.classList.add('hidden');
+
+            // Filter by selected Date Range (real dates only)
+            const now = Date.now();
+            let filtered = [...records];
+            if (state.chartDateRange === '7d') {
+                filtered = filtered.filter(r => (now - new Date(r.date).getTime()) <= 7 * 86400000);
+            } else if (state.chartDateRange === '30d') {
+                filtered = filtered.filter(r => (now - new Date(r.date).getTime()) <= 30 * 86400000);
+            }
+
+            // Fallback to all records if date window has 0 items so chart never breaks
+            if (filtered.length === 0) {
+                filtered = [...records];
+            }
+
+            // Chronological order for smooth trend line
+            const chartRecords = filtered.slice(0, 12).reverse();
+            const labels = chartRecords.map(r => r.name.length > 14 ? r.name.substring(0, 14) + '…' : r.name);
+            const revenues = chartRecords.map(r => r.revenue);
+            const expenses = chartRecords.map(r => r.totalExpenses);
+            const profits = chartRecords.map(r => r.netProfit);
+
+            const activeTheme = ACCENT_THEMES[state.settings.theme] || ACCENT_THEMES.emerald;
+
+            if (state.chartInstance) {
+                state.chartInstance.destroy();
+            }
+
+            const ctx = canvas.getContext('2d');
+
+            // Create Luxury Gradient Fills
+            const revGradient = ctx.createLinearGradient(0, 0, 0, 280);
+            revGradient.addColorStop(0, 'rgba(54, 211, 153, 0.28)');
+            revGradient.addColorStop(1, 'rgba(54, 211, 153, 0.0)');
+
+            const expGradient = ctx.createLinearGradient(0, 0, 0, 280);
+            expGradient.addColorStop(0, 'rgba(255, 157, 92, 0.22)');
+            expGradient.addColorStop(1, 'rgba(255, 157, 92, 0.0)');
+
+            const profitGradient = ctx.createLinearGradient(0, 0, 0, 280);
+            profitGradient.addColorStop(0, `rgba(${activeTheme.rgb}, 0.34)`);
+            profitGradient.addColorStop(1, `rgba(${activeTheme.rgb}, 0.0)`);
+
+            state.chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Gross Revenue',
+                            data: revenues,
+                            borderColor: '#36D399',
+                            backgroundColor: revGradient,
+                            borderWidth: 2.2,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#101920',
+                            pointBorderColor: '#36D399',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Total Expenses',
+                            data: expenses,
+                            borderColor: '#FF9D5C',
+                            backgroundColor: expGradient,
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#101920',
+                            pointBorderColor: '#FF9D5C',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Net Profit',
+                            data: profits,
+                            borderColor: activeTheme.primary,
+                            backgroundColor: profitGradient,
+                            borderWidth: 2.5,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 4,
+                            pointHoverRadius: 6.5,
+                            pointBackgroundColor: activeTheme.primary,
+                            pointBorderColor: '#080D11',
+                            pointBorderWidth: 1.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    animation: {
+                        duration: state.settings.animationIntensity === 'low' ? 150 : 650
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                color: '#84938F',
+                                font: { family: 'Inter', size: 12, weight: '500' },
+                                boxWidth: 10,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(16, 25, 32, 0.96)',
+                            titleColor: '#EEF5F1',
+                            bodyColor: '#EEF5F1',
+                            borderColor: 'rgba(54, 211, 153, 0.3)',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 10,
+                            titleFont: { family: 'Inter', size: 13, weight: '600' },
+                            bodyFont: { family: 'JetBrains Mono', size: 12 },
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: ${formatMoney(context.raw)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#84938F', font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(35, 50, 58, 0.45)', drawBorder: false },
+                            ticks: {
+                                color: '#84938F',
+                                font: { family: 'JetBrains Mono', size: 11 },
+                                callback: function(value) {
+                                    const curr = CURRENCIES[state.settings.currency] || CURRENCIES.USD;
+                                    return curr.symbol + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // 8. CALCULATION HISTORY, SEARCH & CSV EXPORT
+        // =====================================================================
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            const query = (document.getElementById('historySearchInput').value || '').toLowerCase().trim();
+
+            const filtered = state.calculations.filter(item => 
+                item.name.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-12 px-6 text-center text-textMuted text-sm">
+                            ${state.calculations.length === 0 
+                                ? 'No saved calculations yet. Use the Profit Calculator to save your first audit.' 
+                                : 'No matching records found for your search query.'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const isProfit = item.netProfit >= 0;
+                const dateStr = new Date(item.date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                return `
+                    <tr class="hover:bg-bgSurface/40 transition-colors">
+                        <td class="py-3.5 px-4 font-medium text-textPrimary">${escapeHTML(item.name)}</td>
+                        <td class="py-3.5 px-4 text-xs text-textMuted whitespace-nowrap">${dateStr}</td>
+                        <td class="py-3.5 px-4 text-right font-mono text-textPrimary whitespace-nowrap">${formatMoney(item.revenue)}</td>
+                        <td class="py-3.5 px-4 text-right font-mono text-textMuted whitespace-nowrap">${formatMoney(item.totalExpenses)}</td>
+                        <td class="py-3.5 px-4 text-right font-mono font-semibold whitespace-nowrap ${isProfit ? 'text-emeraldAccent' : 'text-lossRed'}">${formatMoney(item.netProfit)}</td>
+                        <td class="py-3.5 px-4 text-right font-mono text-textPrimary whitespace-nowrap">${formatPercent(item.profitMargin)}</td>
+                        <td class="py-3.5 px-4 text-right font-mono text-textMuted whitespace-nowrap">${item.ads > 0 ? formatRoas(item.roas) : '—'}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="deleteCalculation('${item.id}')" title="Delete record" class="p-1.5 rounded-lg text-textMuted hover:text-lossRed hover:bg-lossRed/10 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        function deleteCalculation(id) {
+            openConfirmModal(
+                'Delete Calculation',
+                'Are you sure you want to remove this record from your ledger? This action cannot be undone.',
+                () => {
+                    state.calculations = state.calculations.filter(item => item.id !== id);
+                    saveCalculationsToStorage();
+                    refreshAllDataViews();
+                    showToast('Calculation deleted.', 'info');
+                }
+            );
+        }
+
+        function exportHistoryToCSV() {
+            if (state.calculations.length === 0) {
+                showToast('No saved calculations to export.', 'error');
+                return;
+            }
+
+            const headers = [
+                'Date',
+                'Product or Campaign',
+                'Display Currency',
+                'Revenue',
+                'Product Cost (COGS)',
+                'Shipping Expenses',
+                'Advertising Spend',
+                'Platform Fees',
+                'Payment Processing Fees',
+                'Refunds and Returns',
+                'Other Expenses',
+                'Total Expenses',
+                'Net Profit',
+                'Profit Margin (%)',
+                'ROAS'
+            ];
+
+            const rows = state.calculations.map(item => [
+                new Date(item.date).toISOString().split('T')[0],
+                `"${(item.name || '').replace(/"/g, '""')}"`,
+                state.settings.currency,
+                item.revenue.toFixed(2),
+                item.cogs.toFixed(2),
+                item.shipping.toFixed(2),
+                item.ads.toFixed(2),
+                item.platform.toFixed(2),
+                item.processing.toFixed(2),
+                item.refunds.toFixed(2),
+                item.other.toFixed(2),
+                item.totalExpenses.toFixed(2),
+                item.netProfit.toFixed(2),
+                item.profitMargin.toFixed(2),
+                item.ads > 0 ? item.roas.toFixed(2) : '0.00'
+            ]);
+
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `ProfitLens_Export_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('CSV report downloaded successfully.', 'success');
+        }
+
+        // =====================================================================
+        // 9. SETTINGS, ACCENT THEMES & APPEARANCE PREFERENCES
+        // =====================================================================
+        function renderThemeSelector() {
+            const grid = document.getElementById('themeSelectorGrid');
+            if (!grid) return;
+
+            grid.innerHTML = Object.values(ACCENT_THEMES).map(theme => {
+                const isSelected = state.settings.theme === theme.id;
+                return `
+                    <button type="button" onclick="selectAccentTheme('${theme.id}')" 
+                        class="theme-swatch-card ${isSelected ? 'selected' : ''} flex items-center gap-3 p-3 rounded-xl bg-bgSurface/70 hover:bg-bgSurface border border-borderSubtle text-left transition-all">
+                        <div class="relative w-8 h-8 rounded-full shrink-0 flex items-center justify-center shadow-inner" style="background: radial-gradient(circle at 30% 30%, ${theme.primary}, ${theme.deep}); border: 1px solid rgba(255,255,255,0.2);">
+                            ${isSelected ? '<i data-lucide="check" class="w-4 h-4 text-[#080D11] stroke-[2.5]"></i>' : ''}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-textPrimary truncate">${theme.name}</div>
+                            <div class="text-[11px] font-mono text-textMuted">${theme.primary}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        function selectAccentTheme(themeId) {
+            if (!ACCENT_THEMES[themeId]) return;
+            state.settings.theme = themeId;
+            saveSettingsToStorage();
+            applyThemeVariables();
+            renderThemeSelector();
+            if (state.calculations.length > 0) {
+                renderDashboard();
+            }
+            showToast(`Theme switched to ${ACCENT_THEMES[themeId].name}.`, 'success');
+        }
+
+        function applyThemeVariables() {
+            const theme = ACCENT_THEMES[state.settings.theme] || ACCENT_THEMES.emerald;
+            const root = document.documentElement;
+            root.style.setProperty('--accent-primary', theme.primary);
+            root.style.setProperty('--accent-deep', theme.deep);
+            root.style.setProperty('--accent-rgb', theme.rgb);
+            root.style.setProperty('--accent-deep-rgb', theme.deepRgb);
+
+            const headerThemeBadge = document.getElementById('headerThemeName');
+            if (headerThemeBadge) {
+                headerThemeBadge.textContent = theme.name;
+            }
+        }
+
+        function applyAppearanceClasses() {
+            const body = document.body;
+            body.classList.remove('anim-low', 'anim-medium', 'anim-high');
+            body.classList.add(`anim-${state.settings.animationIntensity || 'medium'}`);
+
+            if (state.settings.density === 'compact') {
+                body.classList.add('density-compact');
+            } else {
+                body.classList.remove('density-compact');
+            }
+
+            const collapseIcon = document.getElementById('sidebarCollapseIcon');
+            if (state.settings.sidebarCollapsed) {
+                body.classList.add('sidebar-collapsed');
+                if (collapseIcon) collapseIcon.setAttribute('data-lucide', 'panel-left-open');
+            } else {
+                body.classList.remove('sidebar-collapsed');
+                if (collapseIcon) collapseIcon.setAttribute('data-lucide', 'panel-left-close');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateAppearanceLive() {
+            state.settings.animationIntensity = document.getElementById('settingAnimIntensity').value;
+            state.settings.density = document.getElementById('settingDensity').value;
+            state.settings.sidebarCollapsed = document.getElementById('settingSidebarCollapsed').checked;
+
+            saveSettingsToStorage();
+            applyAppearanceClasses();
+            showToast('Appearance preferences updated.', 'info');
+        }
+
+        function applySettingsToUI() {
+            const curr = CURRENCIES[state.settings.currency] || CURRENCIES.USD;
+
+            // Apply Theme & Appearance
+            applyThemeVariables();
+            applyAppearanceClasses();
+            renderThemeSelector();
+
+            // Sync Appearance Form Inputs
+            const animEl = document.getElementById('settingAnimIntensity');
+            const densityEl = document.getElementById('settingDensity');
+            const collapseEl = document.getElementById('settingSidebarCollapsed');
+            if (animEl) animEl.value = state.settings.animationIntensity || 'medium';
+            if (densityEl) densityEl.value = state.settings.density || 'comfortable';
+            if (collapseEl) collapseEl.checked = Boolean(state.settings.sidebarCollapsed);
+
+            // Update Store Name displays
+            document.getElementById('sidebarStoreName').textContent = state.settings.storeName || 'My Ecommerce Store';
+            document.getElementById('settingStoreName').value = state.settings.storeName || '';
+            document.getElementById('settingCurrency').value = curr.code;
+            document.getElementById('sidebarCurrencyBadge').textContent = curr.code;
+
+            // Update all currency labels & input prefixes
+            document.querySelectorAll('.currency-label').forEach(el => {
+                el.textContent = curr.code;
+            });
+            document.querySelectorAll('.currency-symbol').forEach(el => {
+                el.textContent = curr.symbol.trim();
+            });
+        }
+
+        function saveSettings() {
+            const storeNameInput = document.getElementById('settingStoreName').value.trim();
+            const currencyInput = document.getElementById('settingCurrency').value;
+
+            state.settings.storeName = storeNameInput || 'My Ecommerce Store';
+            state.settings.currency = CURRENCIES[currencyInput] ? currencyInput : 'USD';
+
+            saveSettingsToStorage();
+            applySettingsToUI();
+
+            // Re-render all numerical displays with updated currency symbol
+            calculateProfitLive();
+            calculateRoasLive();
+            calculateBreakEvenLive();
+            refreshAllDataViews();
+
+            showToast('Workspace preferences saved.', 'success');
+        }
+
+        function confirmClearAllHistory() {
+            if (state.calculations.length === 0) {
+                showToast('Calculation history is already empty.', 'info');
+                return;
+            }
+
+            openConfirmModal(
+                'Clear All History',
+                'This will permanently delete all saved profit calculations from this browser. Have you exported a CSV backup?',
+                () => {
+                    state.calculations = [];
+                    saveCalculationsToStorage();
+                    refreshAllDataViews();
+                    showToast('All calculation history has been cleared.', 'info');
+                }
+            );
+        }
+
+        // =====================================================================
+        // 10. UI HELPERS (Toast Notifications, Custom Confirm Modal, XSS Safety)
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'border-emeraldAccent/50 bg-bgCard text-textPrimary',
+                error: 'border-lossRed/50 bg-bgCard text-lossRed',
+                info: 'border-borderSubtle bg-bgCard text-textPrimary'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 ${type === 'success' ? 'text-emeraldAccent' : ''}"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            if (window.lucide) lucide.createIcons();
+
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto dismiss
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        let pendingConfirmCallback = null;
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
